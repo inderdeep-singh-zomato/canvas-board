@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Canvas as FabricCanvas, Circle, Rect } from "fabric";
+import { Canvas as FabricCanvas, Circle, Rect, PencilBrush } from "fabric";
 import { Toolbar } from "./Toolbar";
 import { ColorPicker } from "./ColorPicker";
 import { toast } from "sonner";
@@ -16,16 +16,15 @@ export const Canvas = () => {
     const canvas = new FabricCanvas(canvasRef.current, {
       width: window.innerWidth,
       height: window.innerHeight - 100,
-      backgroundColor: "hsl(var(--canvas-bg))",
+      backgroundColor: "#ffffff",
     });
 
-    // Enable drawing mode first to initialize the brush
-    canvas.isDrawingMode = true;
+    // Initialize a pencil brush for free drawing
+    canvas.freeDrawingBrush = new PencilBrush(canvas);
     if (canvas.freeDrawingBrush) {
       canvas.freeDrawingBrush.color = activeColor;
       canvas.freeDrawingBrush.width = 3;
     }
-    canvas.isDrawingMode = false;
 
     setFabricCanvas(canvas);
     toast.success("Canvas ready! Start creating!");
@@ -51,15 +50,10 @@ export const Canvas = () => {
 
     const isDrawMode = activeTool === "draw";
     fabricCanvas.isDrawingMode = isDrawMode;
-    
-    if (isDrawMode) {
-      // Wait for brush to be initialized when drawing mode is enabled
-      setTimeout(() => {
-        if (fabricCanvas.freeDrawingBrush) {
-          fabricCanvas.freeDrawingBrush.color = activeColor;
-          fabricCanvas.freeDrawingBrush.width = 3;
-        }
-      }, 0);
+
+    if (fabricCanvas.freeDrawingBrush) {
+      fabricCanvas.freeDrawingBrush.color = activeColor;
+      fabricCanvas.freeDrawingBrush.width = 3;
     }
   }, [activeTool, activeColor, fabricCanvas]);
 
