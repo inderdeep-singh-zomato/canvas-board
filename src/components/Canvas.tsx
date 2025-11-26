@@ -93,7 +93,7 @@ export const Canvas = () => {
   const handleClear = () => {
     if (!fabricCanvas) return;
     fabricCanvas.clear();
-    fabricCanvas.backgroundColor = "hsl(var(--canvas-bg))";
+    fabricCanvas.backgroundColor = "#ffffff";
     fabricCanvas.renderAll();
     toast.success("Canvas cleared!");
   };
