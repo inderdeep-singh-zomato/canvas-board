@@ -19,8 +19,13 @@ export const Canvas = () => {
       backgroundColor: "hsl(var(--canvas-bg))",
     });
 
-    canvas.freeDrawingBrush.color = activeColor;
-    canvas.freeDrawingBrush.width = 3;
+    // Enable drawing mode first to initialize the brush
+    canvas.isDrawingMode = true;
+    if (canvas.freeDrawingBrush) {
+      canvas.freeDrawingBrush.color = activeColor;
+      canvas.freeDrawingBrush.width = 3;
+    }
+    canvas.isDrawingMode = false;
 
     setFabricCanvas(canvas);
     toast.success("Canvas ready! Start creating!");
@@ -44,11 +49,17 @@ export const Canvas = () => {
   useEffect(() => {
     if (!fabricCanvas) return;
 
-    fabricCanvas.isDrawingMode = activeTool === "draw";
+    const isDrawMode = activeTool === "draw";
+    fabricCanvas.isDrawingMode = isDrawMode;
     
-    if (activeTool === "draw" && fabricCanvas.freeDrawingBrush) {
-      fabricCanvas.freeDrawingBrush.color = activeColor;
-      fabricCanvas.freeDrawingBrush.width = 3;
+    if (isDrawMode) {
+      // Wait for brush to be initialized when drawing mode is enabled
+      setTimeout(() => {
+        if (fabricCanvas.freeDrawingBrush) {
+          fabricCanvas.freeDrawingBrush.color = activeColor;
+          fabricCanvas.freeDrawingBrush.width = 3;
+        }
+      }, 0);
     }
   }, [activeTool, activeColor, fabricCanvas]);
 
